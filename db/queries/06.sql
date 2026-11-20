@@ -1,5 +1,14 @@
 -- 04.sql
 
+-- 'Забаненные игроки' (исправлено: entity_type в ON, LEFT JOIN, группировка)
+SELECT
+    p.nickname,
+    STRING_AGG(DISTINCT tk.category, ', ') AS categories
+FROM players p
+LEFT JOIN tickets tk ON tk.entity_id = p.player_id AND tk.entity_type = 'player'
+WHERE p.is_banned = true
+GROUP BY p.player_id, p.nickname;
+
 -- Турниры с призовым фондом выше среднего и с лимитом команд ≤ 8
 SELECT tournament_id, name, format, prize_pool, max_teams
 FROM tournaments
@@ -187,6 +196,38 @@ JOIN users u ON u.user_id = ur.user_id
 JOIN roles r ON r.role_id = ur.role_id
 WHERE r.code = 'player'
 ORDER BY ur.user_id;
+
+-- 'Выборка матчей по раунду (стадии) турнира' (исправлено: LEFT JOIN + COALESCE)
+SELECT
+    m.match_id,
+    COALESCE(ta.name, 'TBD') AS team_a_name,
+    COALESCE(tb.name, 'TBD') AS team_b_name,
+    m.status
+FROM matches m
+LEFT JOIN teams ta ON ta.team_id = m.team_a_id
+LEFT JOIN teams tb ON tb.team_id = m.team_b_id
+WHERE m.tournament_id = 1 AND m.round_number = 1
+ORDER BY m.match_number;
+
+-- 'Выборка матчей конкретной команды (история)' (исправлено: NULLS LAST + CASE)
+SELECT 
+    t.name AS tournament_name,
+    CASE WHEN m.team_a_id = 1 THEN ta.name ELSE tb.name END AS own_team,
+    CASE WHEN m.team_a_id = 1 THEN tb.name ELSE ta.name END AS opponent,
+    m.score_a,
+    m.score_b,
+    CASE
+        WHEN m.status <> 'finished' THEN '—'
+        WHEN (m.team_a_id = 1 AND m.score_a > m.score_b)
+          OR (m.team_b_id = 1 AND m.score_b > m.score_a) THEN 'WIN'
+        ELSE 'LOSS'
+    END AS result
+FROM matches m
+JOIN teams ta ON ta.team_id = m.team_a_id
+JOIN teams tb ON tb.team_id = m.team_b_id
+JOIN tournaments t ON t.tournament_id = m.tournament_id
+WHERE (ta.team_id = 1 OR tb.team_id = 1)
+ORDER BY m.finished_at DESC NULLS LAST;
 
 -- Анализ плана агрегатного запроса по тикетам
 EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
