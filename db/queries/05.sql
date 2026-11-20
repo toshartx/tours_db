@@ -5,7 +5,7 @@ SELECT name, tag
 FROM teams
 WHERE disbanded_at IS NULL;
 
--- 'Выборка команд по тегу' (исправлено: убран $)
+-- 'Выборка команд по тегу' 
 SELECT name, tag
 FROM teams
 WHERE tag ILIKE 'M%';
