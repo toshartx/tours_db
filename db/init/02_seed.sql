@@ -1,3 +1,6 @@
+-- 02_seed.sql
+-- Демо-данные. Пароль всех пользователей: Password123! (argon2id)
+
 INSERT INTO roles (code, "name") VALUES
 ('player',    'Игрок'),
 ('captain',   'Капитан'),
@@ -5,17 +8,17 @@ INSERT INTO roles (code, "name") VALUES
 ('organizer', 'Организатор'),
 ('admin',     'Администратор');
 
-INSERT INTO users (email, username, password_hash) VALUES
-('admin@esports.by',     'admin',     '$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_ADMIN'),
-('ivan@example.com',     'ivan_petrov','$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_IVAN'),
-('alex@example.com',     'alex_sidor','$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_ALEX'),
-('dmitry@example.com',   'dmitry_k',  '$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_DMITRY'),
-('sergey@example.com',   'sergey_m',  '$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_SERGEY'),
-('olga@example.com',     'olga_judge','$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_OLGA'),
-('pavel@example.com',    'pavel_org', '$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_PAVEL'),
-('maria@example.com',    'maria_k',   '$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_MARIA'),
-('nikita@example.com',   'nikita_v',  '$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_NIKITA'),
-('artem@example.com',    'artem_l',   '$argon2id$v=19$m=65536,t=3,p=4$FAKEHASH_ARTEM');
+INSERT INTO users (email, username, password_hash, email_verified) VALUES
+('admin@esports.by',     'admin',      '$argon2id$v=19$m=65536,t=3,p=4$1nM0M/qTTZCoE2LL7lHEDw$wGpjbi91Fff6j84+6H3jMjdLtQhAR1V8TRSsoRE/iBE', TRUE),
+('ivan@example.com',     'ivan_petrov','$argon2id$v=19$m=65536,t=3,p=4$qnolgKqj7bnqGSRNFYJgcQ$4ad9PjoVCY7aOEdG5oG9xxVDgDyp0FmMEQf9uwzCTcI', TRUE),
+('alex@example.com',     'alex_sidor', '$argon2id$v=19$m=65536,t=3,p=4$E5NOMXd646Qv/8ddRdauig$+EcZkRRESwJ0P7+xvgckSag2855YJWz2I+NRZU2gEhA', TRUE),
+('dmitry@example.com',   'dmitry_k',   '$argon2id$v=19$m=65536,t=3,p=4$cvZZh1vc7rII0WwxL5wMmA$b2xlbbsTYw4X6ef5rubdkZCyamoJXYNSp/WbVOF/WQo', TRUE),
+('sergey@example.com',   'sergey_m',   '$argon2id$v=19$m=65536,t=3,p=4$ck054ClNvJQxhphPfo1N2w$f1YosuQv2zQRWZP9XReRWaYeThjzw0ZiNmZlZwpZ0bw', TRUE),
+('olga@example.com',     'olga_judge', '$argon2id$v=19$m=65536,t=3,p=4$ZNxBvtWxFkmE2ZVJ33FIQA$9ugWlVBZqTVJxbT3KzGKs+ZxxmYbb1n7TJuWrrAgfnM', TRUE),
+('pavel@example.com',    'pavel_org',  '$argon2id$v=19$m=65536,t=3,p=4$wEjzTeBillXGvhRRqH7JHg$Zu7ukToMCwA2CJB5XF4Hnsi/k0EDcAjcGg1KJD+M4LI', TRUE),
+('maria@example.com',    'maria_k',    '$argon2id$v=19$m=65536,t=3,p=4$jPtv1NU6K2MA60DQnxuoPA$24zg0F1jnHuK18mXNM/6k6+unlU+YteE1y+PRJnDunE', TRUE),
+('nikita@example.com',   'nikita_v',   '$argon2id$v=19$m=65536,t=3,p=4$t9f0SpvGhKMk0bKHrDY/iw$cO49KFj+6loRn/578WB+gQgMYDfvHtZjqh4lAXb8TS0', TRUE),
+('artem@example.com',    'artem_l',    '$argon2id$v=19$m=65536,t=3,p=4$oXBMYDviBV/8fXwzv8JR7w$siMYlaa48NIXLRoJ+jeQKIP06f4gJKTDphCVSIT+ZbM', TRUE);
 
 INSERT INTO user_roles (user_id, role_id, assigned_by) VALUES
 (1, 5, 1),   

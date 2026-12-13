@@ -322,8 +322,10 @@ BEGIN
     IF v_teams < 2 THEN RAISE EXCEPTION 'Нужно минимум 2 команды'; END IF;
     v_rounds := ceil(log(2, v_teams))::int;
     
+    -- Нумерация раундов: 1 — финал, v_rounds — первый раунд (см. next_match_id ниже
+    -- и данные турнира 1 в сиде). Количество матчей растёт от финала к первому раунду.
     FOR v_round IN 1..v_rounds LOOP
-        v_m := 2 ^ (v_rounds - v_round);
+        v_m := 2 ^ (v_round - 1);
         FOR v_matches IN 1..v_m LOOP
             INSERT INTO matches (tournament_id, round_number, match_number, best_of, status) VALUES (p_tournament_id, v_round, v_matches, CASE WHEN v_round = 1 THEN 5 ELSE 3 END, 'scheduled');
         END LOOP;
@@ -348,9 +350,9 @@ BEGIN
     v_ub_rounds := ceil(log(2, v_teams))::int;
     v_lb_rounds := 2 * v_ub_rounds - 2;
 
-    -- UB
+    -- UB (1 — финал верхней сетки, v_ub_rounds — первый раунд)
     FOR v_round IN 1..v_ub_rounds LOOP
-        v_cnt := 2 ^ (v_ub_rounds - v_round);
+        v_cnt := 2 ^ (v_round - 1);
         FOR v_m IN 1..v_cnt LOOP INSERT INTO matches (tournament_id, round_number, match_number, best_of, status) VALUES (p_tournament_id, v_round, v_m, CASE WHEN v_round = 1 THEN 5 ELSE 3 END, 'scheduled'); END LOOP;
     END LOOP;
     UPDATE matches m1 SET next_match_id = m2.match_id, next_slot = CASE WHEN m1.match_number % 2 = 1 THEN 'A' ELSE 'B' END FROM matches m2 WHERE m1.tournament_id = p_tournament_id AND m2.tournament_id = p_tournament_id AND m1.round_number > 1 AND m1.round_number <= v_ub_rounds AND m2.round_number = m1.round_number - 1 AND m2.match_number = (m1.match_number + 1) / 2;
