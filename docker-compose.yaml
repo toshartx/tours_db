@@ -1,0 +1,64 @@
+# Полный стек: PostgreSQL + FastAPI backend (+ pgAdmin по профилю tools).
+#
+#   docker compose up --build
+#   Swagger: http://localhost:8000/docs
+#   pgAdmin (опционально): docker compose --profile tools up -d
+#
+# Только БД без backend: см. db/docker-compose.yaml.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: esports-postgres
+    env_file:
+      - db/postgre.env
+    environment:
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: esports-backend
+    environment:
+      DATABASE_URL: postgresql://db_user:1111@postgres:5432/esports
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      ENVIRONMENT: development
+      DEBUG: "true"
+      EXPOSE_TOKENS: "true"
+      REQUIRE_EMAIL_VERIFICATION: "true"
+      CORS_ORIGINS: "*"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: esports-pgadmin
+    profiles: ["tools"]
+    env_file:
+      - db/postgre.env
+    environment:
+      PGADMIN_LISTEN_PORT: "80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
